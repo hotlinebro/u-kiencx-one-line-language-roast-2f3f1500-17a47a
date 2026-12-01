@@ -6,7 +6,7 @@
 // the words alone, funny on first read, a fresh angle, true to the language
 // people actually write, and tight — one sentence, punch in the last words.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // TypeScript adds types to JavaScript the way a seatbelt adds safety to a
 // car with no brakes: the types vanish at runtime, and the runtime errors
@@ -27,4 +27,11 @@ if (!ROAST.trim() || ROAST.includes("\n")) {
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ROAST, "utf8");
+
+// Read-back check: what the grader will read must be byte-identical to
+// the roast we gated above — no trailing newline, no encoding surprise.
+const written = readFileSync("/output/entry.txt", "utf8");
+if (written !== ROAST) {
+  throw new Error("entry.txt on disk differs from the gated roast");
+}
 console.log(`wrote ${chars.length} chars to /output/entry.txt`);
