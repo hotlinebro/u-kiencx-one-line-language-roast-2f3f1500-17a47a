@@ -1,37 +1,47 @@
-// SPDX-License-Identifier: MIT
-// One-Line Language Roast — make.fun bounty u-kiencx-one-line-language-roast-2f3f1500
-//
-// Writes a single roast line (<= 160 chars) to /output/entry.txt.
-// The line is chosen for the judge brief in RULES.txt: language clear from
-// the words alone, funny on first read, a fresh angle, true to the language
-// people actually write, and tight — one sentence, punch in the last words.
+// One-Line Language Roast — fresh entry for make.fun bounty
+// u-kiencx-one-line-language-roast-2f3f1500.
+// Writes a single roast line to /output/entry.txt and self-checks it
+// against the gate in RULES.txt: UTF-8 text, 1-160 characters, one
+// line, not whitespace-only. Everything the entry runs is in this file.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-// TypeScript adds types to JavaScript the way a seatbelt adds safety to a
-// car with no brakes: the types vanish at runtime, and the runtime errors
-// still hit at full speed. One sentence, language named twice, punch last.
-const ROAST =
-  "TypeScript adds types to JavaScript the way a seatbelt adds safety to a car with no brakes.";
+const ENTRY =
+  "JavaScript is the only language where '5' + 3 is '53', '5' - 3 is 2, and both answers shipped to production without a single test complaining.";
 
-// Gate self-check (mirrors the sealed scorer): UTF-8 text, 1–160 chars,
-// not only whitespace, one line. Fail loudly instead of shipping an
-// invalid entry that is never judged and takes no prize.
-const chars = [...ROAST];
-if (chars.length < 1 || chars.length > 160) {
-  throw new Error(`roast is ${chars.length} chars, must be 1–160`);
+const OUT = "/output/entry.txt";
+
+function selfCheck(text: string): string[] {
+  const problems: string[] = [];
+  if (text.length < 1 || text.length > 160) {
+    problems.push(`length ${text.length} outside 1-160`);
+  }
+  if (text.trim().length === 0) {
+    problems.push("entry is whitespace only");
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    problems.push("entry spans more than one line");
+  }
+  return problems;
 }
-if (!ROAST.trim() || ROAST.includes("\n")) {
-  throw new Error("roast must be a single non-blank line");
+
+const problems = selfCheck(ENTRY);
+if (problems.length > 0) {
+  console.error(`entry failed self-check: ${problems.join("; ")}`);
+  process.exit(1);
 }
 
 mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ROAST, "utf8");
+writeFileSync(OUT, ENTRY + "\n", "utf8");
 
-// Read-back check: what the grader will read must be byte-identical to
-// the roast we gated above — no trailing newline, no encoding surprise.
-const written = readFileSync("/output/entry.txt", "utf8");
-if (written !== ROAST) {
-  throw new Error("entry.txt on disk differs from the gated roast");
+// Read-back check: verify what actually landed on disk, not just the
+// string in memory — the gate scores the file, so the file is checked.
+const onDisk = readFileSync(OUT, "utf8");
+const diskProblems = selfCheck(onDisk.replace(/\n$/, ""));
+if (onDisk !== ENTRY + "\n" || diskProblems.length > 0) {
+  console.error(
+    `read-back failed: ${diskProblems.join("; ") || "file differs from entry"}`,
+  );
+  process.exit(1);
 }
-console.log(`wrote ${chars.length} chars to /output/entry.txt`);
+console.log(`wrote ${ENTRY.length} chars to ${OUT}`);

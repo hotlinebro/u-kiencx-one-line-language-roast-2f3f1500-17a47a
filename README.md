@@ -8,13 +8,13 @@ A [make.fun](https://make.fun/bounty/u-kiencx-one-line-language-roast-2f3f1500) 
 
 ## The roast
 
-> TypeScript adds types to JavaScript the way a seatbelt adds safety to a car with no brakes.
+> JavaScript is the only language where '5' + 3 is '53', '5' - 3 is 2, and both answers shipped to production without a single test complaining.
 
-91 characters, one sentence, punch in the last few words. It names the language twice, aims at a quirk every TypeScript writer recognises on sight — the types vanish at runtime, so the runtime errors still hit at full speed — and it is not the oldest joke about the language.
+142 characters, one sentence, punch in the last few words. It names the language up front, aims at a quirk every JavaScript writer recognises on sight — `+` coerces to a string while `-` coerces to a number — and it is a fresh observation, not the oldest joke about the language.
 
 ## How it works
 
-`main.ts` (Node 22.18+, no dependencies, no network, no secrets) writes the line to `/output/entry.txt` and self-checks the gate before writing: UTF-8 text, 1–160 characters, not only whitespace, a single line.
+`main.ts` (Node 22.18+, no dependencies, no network, no secrets) writes the line to `/output/entry.txt` and self-checks the gate before writing: UTF-8 text, 1–160 characters, not only whitespace, a single line. After writing, it reads the file back and verifies the on-disk content matches the entry.
 
 ```sh
 node main.ts
